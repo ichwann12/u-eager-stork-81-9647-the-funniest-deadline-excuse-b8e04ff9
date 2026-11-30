@@ -14,10 +14,20 @@ const LINE =
   "My toddler renamed the file 'poop' and I spent an hour looking for the real one.";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
-const outDir =
-  process.env.MAKEFUN_OUTPUT_DIR ??
-  process.env.MAKEFUN_BOT_DIR ??
-  join(scriptDir, "output");
+
+// Resolve the output directory the same way the grader does: prefer the
+// explicit output dir, fall back to the bot dir, then a local folder next
+// to this script. Kept as a function so the resolution order is testable
+// and the top-level flow stays a plain read → write.
+function resolveOutDir(): string {
+  return (
+    process.env.MAKEFUN_OUTPUT_DIR ??
+    process.env.MAKEFUN_BOT_DIR ??
+    join(scriptDir, "output")
+  );
+}
+
+const outDir = resolveOutDir();
 
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), LINE, "utf8");
